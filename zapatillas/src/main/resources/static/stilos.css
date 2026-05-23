@@ -34,3 +34,51 @@ body{
 .navbar{
     backdrop-filter: blur(10px);
 }
+
+.contenedor-productos {
+    text-align: center;
+    margin-bottom: 3rem; 
+}
+
+
+.titulo-productos {
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    margin-bottom: 0.5rem;
+}
+
+
+.subtitulo-productos {
+    font-weight: bold !important;   
+    font-weight: 700 !important;     
+    color: #000000 !important;       
+    display: block !important;       
+}
+
+body {
+    background: radial-gradient(circle at 80% 20%, #76a178 0%, #347737 50%, #18421b 100%) !important;
+    background-attachment: fixed;
+    color: #ffffff !important;
+    margin: 0;
+    padding: 0;
+}
+
+.bg-white, .bg-light, .jumbotron, .hero-section, header, section {
+    background-color: transparent !important;
+    background: transparent !important;
+}
+
+h1, h2, h3, h4, h5, h6, p, span {
+    color: #ffffff !important;
+}
+
+.card {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.card-body, .card-title, .card-text {
+    color: white !important;
+}
