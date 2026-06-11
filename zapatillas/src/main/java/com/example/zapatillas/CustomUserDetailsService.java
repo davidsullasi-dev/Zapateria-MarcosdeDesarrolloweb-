@@ -1,75 +1,58 @@
 package com.example.zapatillas;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.example.zapatillas.model.Usuario;
+import com.example.zapatillas.repository.UsuarioRepository;
 
 @Service
 public class CustomUserDetailsService
         implements UserDetailsService {
 
-    private final Map<String, UserDetails> users =
-            new HashMap<>();
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
-    private final PasswordEncoder passwordEncoder;
-
-    public CustomUserDetailsService(
-            PasswordEncoder passwordEncoder
-    ) {
-
-        this.passwordEncoder = passwordEncoder;
-
-        // usuario por defecto
-        addUser(
-            "Piero",
-            "user@gmail.com",
-            "1234"
-        );
-    }
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
-    public UserDetails loadUserByUsername(String username)
+    public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        UserDetails user = users.get(username);
+        Usuario usuario = usuarioRepository
+                .findByEmail(email)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "Usuario no encontrado"));
 
-        if (user == null) {
-
-            throw new UsernameNotFoundException(
-                "Usuario no encontrado: " + username
-            );
-        }
-
-        return user;
+        return User.builder()
+                .username(usuario.getEmail())
+                .password(usuario.getPassword())
+                .roles("USER")
+                .build();
     }
 
     public void addUser(
-            String name,
+            String nombre,
             String email,
-            String password
-    ) {
+            String password) {
 
-        users.put(email,
+        if (usuarioRepository.existsByEmail(email)) {
+            return;
+        }
 
-            User.builder()
+        Usuario usuario = new Usuario(
+                nombre,
+                email,
+                passwordEncoder.encode(password));
 
-                .username(email)
-
-                .password(
-                    passwordEncoder.encode(password)
-                )
-
-                .roles("USER")
-
-                .build()
-        );
+        usuarioRepository.save(usuario);
     }
 }

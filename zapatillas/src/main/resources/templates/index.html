@@ -143,21 +143,21 @@
 
 <!-- PORTADA -->
 <section class="py-5 bg-light mt-5">
-  <img th:src="@{/img/imagenpresentación.png}" class="img-fluid d-block mx-auto">
+  <img th:src="@{/img/FondoPresent.png}" class="img-fluid d-block mx-auto">
 </section>
 
 <!-- PRODUCTOS -->
 <section id="productos" class="py-5">
 <div class="container">
 
-<div class="contenedor-productos">
-    <h2 class="titulo-productos">Productos</h2>
-    <p class="subtitulo-productos">Encuentra el calzado ideal para ti</p>
-</div>
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">Productos</h2>
+    <p class="text-muted">Encuentra el calzado ideal para ti</p>
+  </div>
 
   <div class="row g-4">
 
-    <div class="col-md-4" th:each="producto : ${productos}">
+    <div class="col-md-4" th:each="producto : ${productos.content}">
       
       <div class="card h-100 shadow-sm">
 
@@ -177,6 +177,10 @@
 
           <p class="fw-bold">
             S/ <span th:text="${producto.precio}"></span>
+          </p>
+          <p class="text-muted">
+            Categoría:
+          <span th:text="${producto.categoria.nombre}"></span>
           </p>
 
           <!-- BOTONES -->
@@ -236,11 +240,17 @@
       <tr>
         <th>#</th>
         <th>Modelo</th>
+        <th>Categoría</th>
         <th>Precio</th>
         <th>Acción</th>
       </tr>
     </thead>
-
+    <div class="mb-3">
+      <input type="text"
+            id="buscador"
+            class="form-control"
+            placeholder="Buscar producto por nombre...">
+    </div>
     <tbody>
 
       <tr th:each="producto, iter : ${productos}">
@@ -248,7 +258,9 @@
         <td th:text="${iter.count}"></td>
 
         <td th:text="${producto.nombre}"></td>
-
+        <td th:if="${producto.categoria != null}"
+            th:text="${producto.categoria.nombre}">
+        </td>
         <td>
           S/ <span th:text="${producto.precio}"></span>
         </td>
@@ -278,6 +290,34 @@
   </table>
 
 </div>
+<div class="d-flex justify-content-center mt-4">
+
+    <!-- ANTERIOR -->
+    <a th:if="${productos.hasPrevious()}"
+       th:href="@{/(page=${productos.number - 1})}"
+       class="btn btn-outline-primary me-2">
+        Anterior
+    </a>
+
+    <!-- NÚMEROS -->
+    <span th:each="i : ${#numbers.sequence(0, productos.totalPages - 1)}">
+
+        <a th:href="@{/(page=${i})}"
+           class="btn btn-sm"
+           th:classappend="${i == productos.number} ? 'btn-primary' : 'btn-outline-primary'">
+            <span th:text="${i + 1}"></span>
+        </a>
+
+    </span>
+
+    <!-- SIGUIENTE -->
+    <a th:if="${productos.hasNext()}"
+       th:href="@{/(page=${productos.number + 1})}"
+       class="btn btn-outline-primary ms-2">
+        Siguiente
+    </a>
+
+</div>
 </section>
 
 <!-- MODAL PRODUCTO -->
@@ -294,18 +334,39 @@
         <button class="btn-close" data-bs-dismiss="modal"></button>
 
       </div>
-
+<!-- Detalles de modal -->
       <div class="modal-body text-center">
 
-        <img id="modalImagen"
-             class="img-fluid rounded mb-3"
-             width="300">
+    <img id="modalImagen"
+         class="img-fluid rounded mb-3"
+         width="300">
 
-        <h4 id="modalPrecio"></h4>
+    <h4 id="modalPrecio"></h4>
 
-        <p id="modalDescripcion"></p>
+    <p id="modalDescripcion"></p>
+    <hr>
 
-      </div>
+    <p>
+        <strong>Tallas:</strong>
+        <span id="modalTallas"></span>
+    </p>
+
+    <p>
+        <strong>Material:</strong>
+        <span id="modalMaterial"></span>
+    </p>
+
+    <p>
+        <strong>Color:</strong>
+        <span id="modalColor"></span>
+    </p>
+
+    <p>
+        <strong>Uso recomendado:</strong>
+        <span id="modalUso"></span>
+    </p>
+
+</div>
 
     </div>
 
@@ -368,5 +429,6 @@
 <script th:src="@{/modal.js}"></script>
 <script th:src="@{/carrito.js}"></script>
 <script th:src="@{/navbar.js}"></script>
+<script th:src="@{/buscador.js}"></script>
 </body>
 </html>

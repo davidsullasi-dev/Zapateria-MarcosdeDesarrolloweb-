@@ -1,16 +1,8 @@
-// ==================== CARRITO DE COMPRAS ====================
-// Sistema de carrito con localStorage y máximo 5 unidades por producto
-// Código limpio y comentado para facilitar el mantenimiento y comprensión
-
 document.addEventListener('DOMContentLoaded', () => {
 
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
     const botones = document.querySelectorAll('.agregar-carrito');
-
-    // =========================
-    // AGREGAR PRODUCTOS
-    // =========================
 
     botones.forEach(btn => {
 
@@ -24,7 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             };
 
-            carrito.push(producto);
+            const existente = carrito.find(p => p.id === producto.id);
+
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({
+                    ...producto,
+                    cantidad: 1
+                });
+            }
 
             localStorage.setItem('carrito', JSON.stringify(carrito));
 
@@ -38,10 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     });
 
-    // =========================
-    // ACTUALIZAR CONTADOR
-    // =========================
-
     function actualizarBadge(){
 
         const badge = document.getElementById('cart-badge');
@@ -52,10 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         badge.classList.toggle('d-none', carrito.length === 0);
     }
-
-    // =========================
-    // RENDER CARRITO
-    // =========================
 
     function renderCarrito(){
 
@@ -69,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.innerHTML = '';
 
-        // CARRITO VACÍO
+        
         if(carrito.length === 0){
 
             empty.style.display = 'block';
@@ -85,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         carrito.forEach((producto, index) => {
 
-            total += producto.precio;
+            total += producto.precio * producto.cantidad;
 
             const item = document.createElement('div');
 
@@ -98,9 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <h6 class="mb-0">${producto.nombre}</h6>
 
-                    <small class="text-muted">
-                        S/ ${producto.precio}
-                    </small>
+                   <small class="text-muted">
+                    S/ ${producto.precio} x ${producto.cantidad}
+                </small>
 
                 </div>
 
@@ -116,10 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         totalDiv.textContent = 'Total: S/ ' + total;
-
-        // =========================
-        // ELIMINAR PRODUCTOS
-        // =========================
 
         const eliminarBtns =
             document.querySelectorAll('.eliminar-item');
@@ -146,10 +135,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     }
-
-    // =========================
-    // INICIALIZAR
-    // =========================
 
     actualizarBadge();
 
